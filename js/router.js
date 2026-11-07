@@ -41,6 +41,9 @@ var G = window.__GUANYU;
             if (a.dataset.view === key) a.setAttribute('aria-current', 'page');
             else a.removeAttribute('aria-current');
         });
+        // 视图身份也写到 body 上：样式层（题款、工具行、目录轨）要按当前视图决定去留，
+        // 而这些元素并不在某个具体视图里
+        document.body.dataset.view = key;
         for (let i = 0; i < VIEWS.length; i++) {
             if (VIEWS[i].key === key) { document.title = VIEWS[i].title; break; }
         }
@@ -177,6 +180,11 @@ var G = window.__GUANYU;
 
     // ---------- 初始化 ----------
     function init() {
+        // 首屏不该先演一遍淡入：目标视图在文档解析完就直接就位。
+        // 加个类让样式层关掉 .view 的过渡，两帧之后再摘掉。
+        const root = document.documentElement;
+        root.classList.add('is-booting');
+
         buildSpeciesGallery();
         // 首屏直接落到目标视图，不做转场
         applyView(keyFromHash());
@@ -184,6 +192,12 @@ var G = window.__GUANYU;
         const normalized = '#/' + currentKey;
         if (location.hash !== normalized) history.replaceState(null, '', normalized);
         window.addEventListener('hashchange', onHashChange);
+
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                root.classList.remove('is-booting');
+            });
+        });
     }
 
     if (document.readyState === 'loading') {

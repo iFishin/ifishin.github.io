@@ -22,14 +22,13 @@
     <title>观鱼</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/tank.css">
+    <!-- 衬线只留给题款：引一句古诗用宋体是理由充分的，其余一律细黑 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+    <!-- 手绘资产（柳、猫、四时飘落物） -->
     <link rel="stylesheet" href="css/decorations.css">
-    <link rel="stylesheet" href="css/controls.css">
-    <link rel="stylesheet" href="css/seasons.css">
-    <link rel="stylesheet" href="css/themes.css">
-    <link rel="stylesheet" href="css/views.css">
+    <link rel="stylesheet" href="css/tank.css">
+    <!-- 新版视觉层：纸、墨、朱砂，全部走 token -->
+    <link rel="stylesheet" href="css/atelier.css">
 </head>
 <body>
     <!-- 主题与四时都得抢在首帧之前落到 body 上，否则会先闪一下默认的春绿。
@@ -170,49 +169,35 @@
         </g>
     </svg>
     
-    <!-- 标题 -->
-    <header>
-    <div class="title">
-        <div class="title-icon" title="观鱼">
-            <img src="/assets/favicon.png" alt="观鱼">
+    <!-- 刊头：只留名字与一处操作，其余交给留白 -->
+    <header class="masthead">
+        <a class="wordmark" href="#/tank">
+            <span class="wordmark-cn">观鱼</span>
+            <span class="wordmark-en">GUAN YU</span>
+        </a>
+
+        <div class="masthead-meta">
+            <button class="ghost-btn" id="themeBtn" aria-haspopup="true" aria-label="切换主题、四时与猫色">设置</button>
+            <div class="theme-menu" id="themeMenu" role="menu" aria-label="主题与猫色选择">
+                <div class="menu-label">主题</div>
+                <div class="theme-option" data-theme="" role="menuitem" tabindex="0">春绿</div>
+                <div class="theme-option" data-theme="sky" role="menuitem" tabindex="0">晴空</div>
+                <div class="theme-option" data-theme="night" role="menuitem" tabindex="0">夜色</div>
+                <div class="menu-sep"></div>
+                <div class="menu-label">四时</div>
+                <div class="season-option" data-season="auto" role="menuitem" tabindex="0">随时节</div>
+                <div class="season-option" data-season="spring" role="menuitem" tabindex="0">春</div>
+                <div class="season-option" data-season="summer" role="menuitem" tabindex="0">夏</div>
+                <div class="season-option" data-season="autumn" role="menuitem" tabindex="0">秋</div>
+                <div class="season-option" data-season="winter" role="menuitem" tabindex="0">冬</div>
+                <div class="menu-sep"></div>
+                <div class="menu-label">猫色</div>
+                <div class="coat-option" data-coat="ink" role="menuitem" tabindex="0">墨</div>
+                <div class="coat-option" data-coat="tabby" role="menuitem" tabindex="0">狸花</div>
+                <div class="coat-option" data-coat="ginger" role="menuitem" tabindex="0">橘</div>
+                <div class="coat-option" data-coat="snow" role="menuitem" tabindex="0">雪</div>
+            </div>
         </div>
-        <span>观鱼</span>
-    </div>
-
-    <!-- 诗句展示 -->
-    <div class="poem-container" id="poemContainer" aria-live="polite" aria-atomic="true">
-        <div class="poem-line" id="poemLine1">鱼戏莲叶间</div>
-        <div class="poem-line" id="poemLine2">鱼戏莲叶东</div>
-        <div class="poem-author" id="poemAuthor">—— 汉乐府</div>
-        <!-- 题款下的闲章 -->
-        <div class="poem-seal" aria-hidden="true">观鱼</div>
-    </div>
-
-    <!-- 主题切换 -->
-    <button class="theme-btn" id="themeBtn" title="切换主题与猫色" aria-label="切换主题与猫色" aria-haspopup="true">
-        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M6.05 17.95l-1.414 1.414m12.728 0l-1.414-1.414M6.05 6.05L4.636 4.636" stroke="#4a5a4a" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-    </button>
-    <div class="theme-menu" id="themeMenu" role="menu" aria-label="主题与猫色选择">
-        <div class="menu-label">主题</div>
-        <div class="theme-option" data-theme="" role="menuitem" tabindex="0">春绿</div>
-        <div class="theme-option" data-theme="sky" role="menuitem" tabindex="0">晴空</div>
-        <div class="theme-option" data-theme="night" role="menuitem" tabindex="0">夜色</div>
-        <div class="menu-sep"></div>
-        <div class="menu-label">四时</div>
-        <div class="season-option" data-season="auto" role="menuitem" tabindex="0">随时节</div>
-        <div class="season-option" data-season="spring" role="menuitem" tabindex="0">春</div>
-        <div class="season-option" data-season="summer" role="menuitem" tabindex="0">夏</div>
-        <div class="season-option" data-season="autumn" role="menuitem" tabindex="0">秋</div>
-        <div class="season-option" data-season="winter" role="menuitem" tabindex="0">冬</div>
-        <div class="menu-sep"></div>
-        <div class="menu-label">猫色</div>
-        <div class="coat-option" data-coat="ink" role="menuitem" tabindex="0">墨</div>
-        <div class="coat-option" data-coat="tabby" role="menuitem" tabindex="0">狸花</div>
-        <div class="coat-option" data-coat="ginger" role="menuitem" tabindex="0">橘</div>
-        <div class="coat-option" data-coat="snow" role="menuitem" tabindex="0">雪</div>
-    </div>
     </header>
     
     <!-- 印章导航：画面的一部分，悬停才浮出文字 -->
@@ -234,11 +219,10 @@
     <!-- 视图舞台：四个视图原位交叉淡入，宣纸／柳树／猫／背景水墨常驻 -->
     <main class="stage" id="stage">
     <section class="view is-active" id="view-tank" data-view="tank" aria-label="观鱼鱼缸">
+    <!-- 展陈：左边一张画心，右边一列题款。两者同属一个排版单元，
+         题款不再是贴在视口上的浮层，也就不会压到别的视图去 -->
+    <div class="plate">
     <div class="scroll-tank" id="tank" role="application" aria-label="观鱼鱼缸">
-        <!-- 手卷：两端轴头 + 中间画心。鱼是"画"在宣纸上的，
-             所以这里不再是玻璃缸，而是一幅裱起来的画 -->
-        <div class="scroll-roller scroll-roller-left" aria-hidden="true"></div>
-        <div class="scroll-roller scroll-roller-right" aria-hidden="true"></div>
         <div class="scroll-paper">
         <div class="water-body">
             <div class="water-surface"></div>
@@ -281,9 +265,19 @@
             <div id="bubbleLayer"></div>
         </div>
         </div>
+    </div>
 
-        <!-- 控制按钮 -->
-        <nav aria-label="鱼缸控制">
+    <!-- 题款：竖排，与画心同一基线上，只读不挡 -->
+    <div class="colophon" id="poemContainer" aria-live="polite" aria-atomic="true">
+        <div class="poem-line" id="poemLine1">鱼戏莲叶间</div>
+        <div class="poem-line" id="poemLine2">鱼戏莲叶东</div>
+        <div class="poem-author" id="poemAuthor">—— 汉乐府</div>
+        <div class="poem-seal" aria-hidden="true">观鱼</div>
+    </div>
+    </div>
+
+    <!-- 工具：一行小字，不是一排按钮 -->
+    <nav class="toolbar" aria-label="鱼缸控制">
         <div class="controls">
             <button class="control-btn" id="addFishBtn" aria-label="添加一条鱼">添鱼</button>
             <button class="control-btn" id="feedBtn" aria-label="投喂鱼食">投喂</button>
@@ -292,8 +286,7 @@
             <button class="control-btn" id="embedBtn" aria-label="获取嵌入代码">嵌入</button>
             <button class="control-btn" id="snapBtn" aria-label="把当前鱼缸存成图片">成图</button>
         </div>
-        </nav>
-    </div>
+    </nav>
     </section>
 
     <section class="view" id="view-species" data-view="species" aria-label="鱼谱">

@@ -1,0 +1,1071 @@
+/* ==========================================================================
+   观鱼 · 视觉层 atelier.css
+   --------------------------------------------------------------------------
+   一套 token 管到底：纸、墨、朱砂三个色阶，两种字族，一套 8px 节奏。
+   旧版把颜色写死在每一条规则里，所以"夜色"要一条条覆盖；这里只换变量。
+
+   设计立场：
+   - 无圆角、无阴影、无毛玻璃。结构靠 1px 细线和大留白，不靠容器。
+   - 朱砂只出现在三处：当前导航、悬停底线、闲章。多一处就俗。
+   - 手绘资产（鱼、猫、柳、飘落物）一律不重画，只让它们待在新框里。
+   ========================================================================== */
+
+/* ---------- 1. token ---------- */
+:root {
+    /* 纸与墨 */
+    --paper: #F4F2EC;
+    --sheet: #FBFAF6;
+    --sheet-edge: rgba(23, 23, 15, 0.13);
+    --ink: #17170F;
+    --ink-2: #46463C;
+    --ink-3: #8B8B7E;
+    --rule: rgba(23, 23, 15, 0.11);
+    --accent: #A83A2A;
+    --weed: rgba(58, 82, 66, 0.20);
+    --water-a: rgba(96, 128, 112, 0.13);
+    --water-b: rgba(78, 110, 100, 0.07);
+    /* 画心自身的纸色：白天是宣纸，夜里是深绢，同一个变量两套值 */
+    --sheet-1: #FEFDF9;
+    --sheet-2: #F7F5EE;
+    --sheet-shade: rgba(120, 108, 78, 0.10);
+    --surface: rgba(255, 255, 255, 0.34);
+    --seal-ink: #FCFAF4;
+    /* 画心自身的纸色：白天是宣纸，夜里是深绢，同一个变量两套值 */
+    --sheet-1: #FEFDF9;
+    --sheet-2: #F7F5EE;
+    --sheet-shade: rgba(120, 108, 78, 0.10);
+    --surface: rgba(255, 255, 255, 0.34);
+    --seal-ink: #FCFAF4;
+
+    /* 字族：正文与界面用细黑，题款用宋 */
+    --sans: 'PingFang SC', 'Hiragino Sans GB', 'Source Han Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+    --serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* 节奏 */
+    --pad: clamp(18px, 3.6vw, 52px);
+    --gap: clamp(14px, 2.2vw, 32px);
+    --head-h: 68px;
+    --rail-w: 76px;
+    --ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------- 2. 底子 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100%;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.95;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* 纸的颗粒：一层极淡的噪点，代替原来那一大片渐变背景 */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 旧版的宣纸纹理块与水墨色团在新体系里全部退场 */
+.paper-texture, .ink-wash { display: none; }
+
+::selection { background: var(--accent); color: var(--sheet); }
+
+:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ---------- 3. 刊头 ---------- */
+.masthead {
+    position: relative;
+    z-index: 40;
+    height: var(--head-h);
+    padding: 0 var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.wordmark-cn {
+    font-size: 19px;
+    font-weight: 300;
+    letter-spacing: 0.5em;
+    /* 字距会把最后一个字的呼吸也算进去，往左补回来 */
+    margin-left: -0.5em;
+    text-indent: 0.5em;
+}
+
+.wordmark-en {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.34em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+}
+
+.masthead-meta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ghost-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 8px 2px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    letter-spacing: 0.32em;
+    color: var(--ink-2);
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+    transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+
+.ghost-btn:hover,
+.ghost-btn[aria-expanded="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+}
+
+/* ---------- 4. 目录轨 ---------- */
+.seal-nav {
+    position: fixed;
+    left: 0;
+    top: var(--head-h);
+    bottom: 0;
+    width: var(--rail-w);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    border-right: 1px solid var(--rule);
+}
+
+.seal-nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink-2);
+    opacity: .62;
+    transition: color .3s var(--ease), opacity .3s var(--ease);
+}
+
+.seal-mark {
+    width: auto;
+    height: auto;
+    flex: none;
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    transition: color .3s var(--ease);
+}
+
+.seal-label {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    color: inherit;
+    opacity: 0;
+    transform: none;
+    white-space: nowrap;
+    text-shadow: none;
+    transition: opacity .3s var(--ease);
+}
+
+.seal-nav-item:hover,
+.seal-nav-item:focus-visible { color: var(--ink); opacity: 1; }
+.seal-nav-item:hover .seal-label,
+.seal-nav-item:focus-visible .seal-label { opacity: 1; }
+
+/* 当前项：朱砂小点 + 朱砂字，不用底色块 */
+.seal-nav-item[aria-current="page"] { color: var(--accent); opacity: 1; }
+
+.seal-nav-item[aria-current="page"]::before {
+    content: '';
+    position: absolute;
+    left: -13px;
+    top: 6px;
+    width: 4px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+}
+
+/* ---------- 5. 舞台与视图 ---------- */
+.stage {
+    position: relative;
+    z-index: 10;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+}
+
+.view {
+    position: absolute;
+    inset: 0;
+    /* 舞台的 padding 对绝对定位的子元素无效，留白必须写在这里 */
+    padding: clamp(18px, 3vh, 40px) var(--pad) clamp(14px, 2.4vh, 28px) calc(var(--rail-w) + var(--pad));
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .38s var(--ease), visibility 0s linear .38s;
+}
+
+.view.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .38s var(--ease), visibility 0s;
+}
+
+/* ---------- 6. 展陈：画心 + 题款 ---------- */
+#view-tank { justify-content: center; }
+
+.plate {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--gap);
+    align-items: stretch;
+}
+
+.scroll-tank {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    /* 手卷是横的：定一个 2.15:1 的画幅，再压一个高度上限，
+       否则宽屏上会撑成一整块墙 */
+    aspect-ratio: 2.15 / 1;
+    max-height: min(56vh, 520px);
+}
+
+/* 画心：一张不加修饰的纸。旧版的木轴头、投影、内发光全部拿掉，
+   改用左右两条伸出纸外的装裱细线来交代"这是一幅画"。
+   纸比底色略亮一点点，靠这一点差把画面从背景里托起来——再加投影就腻了。 */
+.scroll-paper {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(172deg, var(--sheet-1) 0%, var(--sheet-2) 100%);
+    border: 1px solid var(--sheet-edge);
+    border-radius: 0;
+    box-shadow: inset 0 0 110px var(--sheet-shade);
+}
+
+.scroll-paper::before,
+.scroll-paper::after {
+    content: '';
+    position: absolute;
+    top: -12px;
+    bottom: -12px;
+    width: 1px;
+    background: var(--rule);
+}
+
+.scroll-paper::before { left: -12px; }
+.scroll-paper::after  { right: -12px; opacity: 1; background: var(--rule); }
+
+/* 水：几乎无色，只是一点点深浅差 */
+.water-body {
+    inset: 0;
+    border-radius: 0;
+    background:
+        radial-gradient(120% 90% at 22% 14%, var(--water-a), transparent 64%),
+        radial-gradient(110% 88% at 82% 82%, var(--water-b), transparent 62%);
+}
+
+/* 水面：一道极淡的横向水光 + 一条细线，交代"这是水面" */
+.water-surface {
+    height: 30px;
+    background: linear-gradient(to bottom, var(--surface), transparent);
+    border-top: 1px solid var(--rule);
+    opacity: 1;
+}
+
+.glint { filter: blur(6px); }
+.glint.g1 { opacity: 0; animation-name: glintDrift; }
+
+/* 水草：改成极淡的墨线 */
+.seaweed { color: var(--weed); }
+.seaweed-1 { color: var(--weed); opacity: .9; }
+.seaweed-2 { color: var(--weed); opacity: .7; }
+.seaweed-3 { color: var(--weed); opacity: 1; }
+.seaweed-4 { color: var(--weed); opacity: .6; }
+
+/* 鱼不再投影——投影是"玻璃缸"的语言 */
+.fish { filter: none; }
+.fish.leaping, .fish.releasing { filter: none; }
+
+/* 沙底与新体系不兼容，撤掉 */
+.sand { display: none; }
+
+/* 题款：竖排，与画心同高，居右 */
+.colophon {
+    position: static;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    align-self: start;
+    margin-top: 2px;
+    /* 竖排里 flex-direction:column 的"列方向"就是横向（右→左），
+       四块内容才会并排成一行行竖列；用 row 会变成一根细线往下掉 */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9em;
+    max-height: 82%;
+    margin-left: 18px;
+    padding-left: 2px;
+    opacity: .92;
+    pointer-events: none;
+    transition: opacity .5s var(--ease);
+}
+
+.colophon.poem-fading { opacity: 0; }
+
+.poem-line {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 2.15;
+    letter-spacing: 0.3em;
+    color: var(--ink);
+}
+
+.poem-author {
+    font-family: var(--serif);
+    font-size: 11px;
+    letter-spacing: 0.26em;
+    color: var(--ink-2);
+    margin: 0;
+    padding-top: 0.6em;
+}
+
+/* 闲章：整页唯一的朱砂方块 */
+.poem-seal {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-family: var(--serif);
+    font-size: 7px;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: var(--seal-ink);
+    background: var(--accent);
+    border: 0;
+    border-radius: 1px;
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- 7. 工具行 ---------- */
+.toolbar {
+    margin-top: var(--gap);
+    display: flex;
+    justify-content: flex-start;
+}
+
+.toolbar .controls {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0;
+    z-index: auto;
+}
+
+.control-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 6px 0;
+    margin-right: 26px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+
+.control-btn:hover,
+.control-btn:focus-visible {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    transform: none;
+    box-shadow: none;
+    background: none;
+}
+
+.control-btn.mode {
+    background: none;
+    border-color: transparent;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+}
+
+/* ---------- 8. 读帖态：鱼谱 / 猫说 / 关于 ---------- */
+.panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 34em;
+    margin: 0 auto;
+    padding: 0 8px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.95;
+    letter-spacing: 0.02em;
+}
+
+.panel::-webkit-scrollbar { width: 3px; }
+.panel::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.panel-title {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.46em;
+    color: var(--ink-3);
+    margin: 0 0 22px;
+    text-transform: none;
+}
+
+.panel-lede {
+    font-size: 21px;
+    font-weight: 300;
+    line-height: 1.72;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    margin: 0 0 26px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.panel-sub {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    color: var(--ink);
+    margin: 34px 0 10px;
+}
+
+.panel p { margin: 0 0 14px; }
+.panel b { font-weight: 500; color: var(--ink); }
+
+.panel-list {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.95;
+    color: var(--ink-2);
+}
+
+.panel-list li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 10px;
+}
+
+.panel-list li::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0.92em;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ink-3);
+}
+
+.panel-note {
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: var(--ink-3);
+    border-left: 1px solid var(--rule);
+    padding-left: 14px;
+    margin: 20px 0 0;
+}
+
+.panel code,
+.panel kbd {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    padding: 0 5px;
+    color: var(--ink-2);
+}
+
+/* 鱼谱：从卡片墙改成一份名录 */
+.species-grid {
+    display: block;
+    border-top: 1px solid var(--rule);
+}
+
+.species-card {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: center;
+    gap: 22px;
+    padding: 16px 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    transition: none;
+}
+
+.species-card:hover {
+    transform: none;
+    box-shadow: none;
+    background: none;
+}
+
+.species-figure {
+    width: 92px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.species-figure svg { width: 92px; height: 50px; overflow: visible; }
+
+.species-name {
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    margin: 0 0 3px;
+}
+
+.species-desc {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ink-3);
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.species-trait {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--ink-3);
+}
+
+/* 见过 / 没见过：淡，但仍读得清 */
+.species-unseen .species-figure { opacity: 0.34; }
+.species-unseen .species-name { opacity: 0.72; }
+.species-unseen .species-desc,
+.species-unseen .species-trait { opacity: 0.62; }
+
+.species-seen .species-name::after {
+    content: '已识';
+    margin-left: 12px;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    vertical-align: 2px;
+}
+
+/* ---------- 9. 设置菜单 ---------- */
+.theme-menu {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    min-width: 148px;
+    padding: 12px 0;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: none;
+    display: none;
+    z-index: 100;
+}
+
+.theme-menu.active { display: block; }
+
+.theme-option,
+.season-option,
+.coat-option {
+    padding: 7px 20px;
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color .18s var(--ease);
+}
+
+.theme-option:hover,
+.season-option:hover,
+.coat-option:hover {
+    background: none;
+    color: var(--accent);
+}
+
+.theme-option[aria-current="true"],
+.coat-option[aria-current="true"],
+.season-option[aria-current="true"] {
+    color: var(--accent);
+    font-weight: 400;
+}
+
+.menu-label {
+    padding: 6px 20px 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.3em;
+    color: var(--ink-3);
+}
+
+.menu-sep {
+    height: 1px;
+    margin: 8px 20px;
+    background: var(--rule);
+}
+
+/* ---------- 10. 嵌入弹窗 ---------- */
+.embed-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.embed-overlay.active { display: flex; }
+
+.embed-modal {
+    position: relative;
+    width: min(520px, 90vw);
+    padding: 34px 36px 30px;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: none;
+    animation: embedIn .28s var(--ease);
+}
+
+.embed-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px 8px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink-3);
+    cursor: pointer;
+}
+
+.embed-close:hover { background: none; color: var(--accent); }
+
+.embed-header {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    color: var(--ink-3);
+    margin-bottom: 22px;
+}
+
+.embed-tabs {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 18px;
+    padding: 0 0 12px;
+    background: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.embed-tab {
+    flex: none;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    cursor: pointer;
+    margin-bottom: -13px;
+    padding-bottom: 12px;
+}
+
+.embed-tab.active {
+    background: none;
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+    box-shadow: none;
+}
+
+.embed-pane { display: none; }
+.embed-pane.active { display: block; }
+
+.embed-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+}
+
+.embed-code {
+    width: 100%;
+    height: 84px;
+    padding: 12px 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    resize: none;
+    outline: none;
+}
+
+.embed-code:focus { border-color: var(--ink-3); }
+
+.embed-copy {
+    margin-top: 12px;
+    padding: 7px 16px;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    letter-spacing: 0.22em;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+
+.embed-copy:hover { background: none; border-color: var(--accent); color: var(--accent); }
+.embed-copy.copied { background: none; border-color: var(--accent); color: var(--accent); }
+
+.embed-footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+}
+
+.embed-preview-link {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+}
+
+.embed-preview-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- 11. 猫 ---------- */
+/* 猫是画外之物：贴在右下，不投影、不抢戏 */
+.cat-scene {
+    position: fixed;
+    /* 猫在纸前面，不是纸后面：观鱼的老构图就是猫趴在缸边 */
+    z-index: 22;
+    right: clamp(10px, 2.4vw, 40px);
+    bottom: 10px;
+    opacity: .92;
+}
+
+.cat-container { width: 132px; height: 156px; }
+.cat-container svg { filter: none; }
+
+.meow-bubble {
+    background: var(--sheet);
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    padding: 4px 10px;
+    box-shadow: none;
+}
+
+/* ---------- 12. 转场 ---------- */
+.ink-transition::before {
+    background: radial-gradient(circle,
+        color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+        color-mix(in srgb, var(--ink) 78%, transparent) 52%,
+        transparent 74%);
+    filter: blur(2px);
+}
+
+/* ---------- 13. 夜色 ---------- */
+body.theme-night {
+    --paper: #0E0F0C;
+    --sheet: #171812;
+    --sheet-edge: rgba(233, 231, 220, 0.16);
+    --ink: #EAE8DD;
+    --ink-2: #B4B3A6;
+    --ink-3: #7A7A6F;
+    --rule: rgba(233, 231, 220, 0.13);
+    --accent: #C2564A;
+    --weed: rgba(150, 176, 158, 0.22);
+    --water-a: rgba(120, 148, 140, 0.14);
+    --water-b: rgba(96, 124, 128, 0.08);
+    --ink-stroke: rgba(210, 218, 208, 0.5);
+    --sheet-1: #1C1D17;
+    --sheet-2: #14150F;
+    --sheet-shade: rgba(0, 0, 0, 0.55);
+    --surface: rgba(200, 214, 204, 0.10);
+}
+
+body.theme-night .cat-container { opacity: .78; }
+
+/* 夜里的水面反光会变成一片雾，直接关掉，只留水色 */
+body.theme-night .glint { animation: none; opacity: 0.05; }
+
+/* ---------- 14. 晴空 ---------- */
+body.theme-sky {
+    --paper: #F0F4F5;
+    --sheet: #FBFCFC;
+    --ink: #14201F;
+    --ink-2: #3E4A4C;
+    --ink-3: #7C8A8C;
+    --rule: rgba(20, 32, 31, 0.12);
+    --accent: #9A4436;
+    --weed: rgba(46, 88, 92, 0.18);
+    --water-a: rgba(120, 164, 184, 0.10);
+    --water-b: rgba(96, 140, 164, 0.06);
+    --ink-stroke: rgba(20, 34, 40, 0.85);
+}
+
+/* ---------- 15. 四时：只调纸色与水色，架构不动 ---------- */
+body.season-spring { --paper: #F4F2EC; --water-a: rgba(104, 138, 116, 0.08); }
+body.season-summer { --paper: #F2F3EC; --water-a: rgba(86, 130, 112, 0.11); }
+body.season-autumn { --paper: #F5F1E7; --water-a: rgba(150, 128, 88, 0.08); }
+body.season-winter { --paper: #F1F3F4; --water-a: rgba(112, 138, 158, 0.09); }
+
+body.theme-night.season-spring { --paper: #0E0F0C; }
+body.theme-night.season-summer { --paper: #0E100D; }
+body.theme-night.season-autumn { --paper: #100F0B; }
+body.theme-night.season-winter { --paper: #0D0F10; }
+
+/* 柳：极简版让它退成背景纹理的一半浓度 */
+.willow-left, .willow-right { opacity: .55; z-index: 1; }
+body.season-winter .willow-left,
+body.season-winter .willow-right { opacity: .4; }
+body.theme-night .willow-left,
+body.theme-night .willow-right { opacity: .3; }
+
+/* ---------- 16. 入定模式 ---------- */
+.seal-nav,
+.toolbar,
+.ghost-btn,
+.theme-menu,
+.colophon {
+    transition: opacity 1.2s var(--ease);
+}
+
+body.contemplating .seal-nav,
+body.contemplating .toolbar,
+body.contemplating .ghost-btn,
+body.contemplating .theme-menu,
+body.contemplating .colophon {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- 17. 窄屏 ---------- */
+@media (max-width: 900px) {
+    :root { --rail-w: 60px; --head-h: 58px; }
+    .panel { max-width: 100%; }
+    .cat-container { width: 104px; height: 124px; }
+}
+
+@media (max-width: 720px) {
+    /* 窄屏放弃 grid 与绝对叠放：普通文档流最好控，也不会再出现横向溢出 */
+    body {
+        display: block;
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        font-size: 14.5px;
+        padding-bottom: 0;
+    }
+
+    .masthead { height: 56px; padding: 0 var(--pad); }
+    .wordmark-cn { font-size: 17px; }
+    .wordmark-en { display: none; }
+
+    /* 画心与工具行在刊头与底栏之间居中，下面不留一大片死白 */
+    .stage {
+        padding: 0;
+        min-height: calc(100dvh - 56px - 58px);
+    }
+
+    .view {
+        position: relative;
+        inset: auto;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+        padding: 22px var(--pad) 24px;
+        min-height: calc(100dvh - 56px - 58px);
+    }
+
+    .view.is-active { display: flex; flex-direction: column; }
+
+    #view-tank.is-active { justify-content: center; }
+
+    .plate { display: block; flex: 0 0 auto; }
+
+    .scroll-tank {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        height: auto;
+        max-height: none;
+    }
+
+    .colophon { display: none; }
+
+    .toolbar { margin-top: 20px; }
+    .toolbar .controls { gap: 0 2px; }
+    .control-btn {
+        margin-right: 16px;
+        padding: 5px 0;
+        font-size: 11.5px;
+        letter-spacing: 0.18em;
+    }
+
+    .panel {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        max-width: none;
+    }
+    .panel-title { margin-bottom: 16px; }
+    .panel-lede { font-size: 18px; margin-bottom: 20px; padding-bottom: 20px; }
+
+    .species-card { grid-template-columns: 68px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
+    .species-figure, .species-figure svg { width: 68px; height: 38px; }
+
+    /* 目录：底部一条固定的细线，四个字横排 */
+    .seal-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: auto;
+        height: 58px;
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 0;
+        padding: 0 var(--pad);
+        border-right: 0;
+        border-top: 1px solid var(--rule);
+        background: var(--paper);
+        z-index: 45;
+    }
+
+    .seal-nav-item { flex-direction: row; gap: 0; }
+    /* 窄屏只留词：单字标记在四字标签旁边是重复信息，也让这一行放不下 */
+    .seal-mark { display: none; }
+    .seal-label { opacity: 1; font-size: 10.5px; letter-spacing: 0.18em; }
+    .seal-nav-item[aria-current="page"]::before { display: none; }
+
+    .cat-scene { display: none; }
+
+    /* 窄屏上柳枝会变成几道粗灰条，反而抢戏 */
+    .willow-left, .willow-right { display: none; }
+
+    /* 窄屏上柳枝会变成几道粗灰条，反而抢戏 */
+    .willow-left, .willow-right { display: none; }
+
+    .theme-menu { right: -6px; min-width: 132px; }
+}
+
+/* ---------- 18. 动效偏好 ---------- */
+/* 首屏不做淡入：router 在解析阶段打上 is-booting，两帧后摘掉 */
+html.is-booting .view { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .view { transition: none; }
+    .ink-transition.spreading::before,
+    .ink-transition.draining::before {
+        animation: none;
+        transform: scale(26);
+    }
+    .colophon, .seal-nav, .toolbar { transition: none; }
+}
