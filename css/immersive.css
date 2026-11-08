@@ -1,0 +1,217 @@
+/* 观鱼 · 立体水院
+ *
+ * 只在 atelier.css 之上覆盖「画心」与「工具行」。
+ * 展签体系的纸／墨／朱砂 token 原样沿用，这里加的是水该有的东西：
+ * 纵深、水面、边缘的湿痕，以及新交互的可见线索。
+ */
+
+/* ---------- 1. 画心：从一张纸变成一池水 ---------- */
+.scroll-tank {
+    /* 画幅略收高一点，给俯仰留出余地 */
+    aspect-ratio: 2.05 / 1;
+    max-height: min(60vh, 560px);
+}
+
+.scroll-paper {
+    border-color: rgba(28, 34, 27, 0.20);
+    box-shadow:
+        inset 0 0 120px var(--sheet-shade),
+        inset 0 -34px 60px -36px rgba(38, 58, 52, 0.22);
+}
+
+/* 纸与池口之间那一圈湿痕：不画框，只用光把边界压出来 */
+.scroll-paper::before,
+.scroll-paper::after { background: rgba(40, 56, 48, 0.16); }
+
+.water-body {
+    box-shadow:
+        inset 0 -46px 70px -46px rgba(24, 52, 46, 0.34),
+        inset 0 18px 34px -24px rgba(255, 255, 255, 0.75),
+        inset 0 0 0 1px rgba(38, 62, 54, 0.07);
+    background:
+        radial-gradient(120% 90% at 24% 8%, #FBFBF6 0%, transparent 66%),
+        linear-gradient(to bottom, #EFF3EC 0%, #DDE7DE 58%, #C9D8CC 100%);
+}
+
+/* 水面：一条会随主题变亮的细细水线，不再是 30px 的白雾 */
+.water-surface {
+    height: 1px;
+    top: 9%;
+    left: 0;
+    right: 0;
+    border-top: 0;
+    border-radius: 0;
+    background: linear-gradient(90deg,
+        transparent 0%, rgba(255, 255, 255, 0.62) 26%,
+        rgba(255, 255, 255, 0.15) 62%, transparent 100%);
+    opacity: 0.85;
+    transition: opacity .8s var(--ease), top 1s var(--ease);
+}
+
+/* ---------- 2. Three.js 画布 ---------- */
+.world3d-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+}
+
+body[data-webgl="on"] .world3d-canvas { opacity: 1; }
+
+/* 没有 WebGL 时，CSS 自己顶上：静态但完整 */
+body[data-webgl="off"] .water-body {
+    background:
+        radial-gradient(90% 60% at 30% 6%, rgba(255, 255, 255, 0.85), transparent 70%),
+        radial-gradient(120% 90% at 20% 16%, var(--water-a), transparent 62%),
+        radial-gradient(104% 84% at 84% 80%, var(--water-b), transparent 60%),
+        linear-gradient(to bottom, #F7F8F2 0%, #E6EDE5 55%, #D3E0D5 100%);
+}
+
+/* 光柱与水面反光都归 WebGL 了，旧的 CSS 光斑会打架 */
+body[data-webgl="on"] .glint { opacity: 0 !important; animation: none; }
+
+/* 水草退成远景：淡一点、虚一点，才不会像贴在玻璃上 */
+body[data-webgl="on"] .seaweed { opacity: .42; filter: blur(.35px); }
+
+/* ---------- 3. 鱼：景深的最后一笔 ---------- */
+/* 具体变换写在 fish.js，这里只给整层一个共同的调子 */
+#fishLayer { perspective: none; }   /* 刻意不加：容器一变形命中坐标就偏 */
+
+.fish {
+    transition: filter .3s ease, opacity .5s ease;
+    will-change: transform, opacity;
+}
+
+/* 鱼游过墨迹时的湿边。不用投影，投影是玻璃缸的语言 */
+body[data-webgl="on"] .fish { filter: drop-shadow(0 6px 10px rgba(32, 62, 52, 0.10)); }
+body[data-webgl="on"] .fish.leaping { filter: drop-shadow(0 10px 16px rgba(32, 62, 52, 0.18)); }
+
+/* ---------- 4. 潜入：水面退到头顶，光沉下去 ---------- */
+body.is-diving .water-surface { opacity: .12; top: 3%; }
+
+body.is-diving .scroll-paper {
+    box-shadow:
+        inset 0 0 150px rgba(18, 42, 38, 0.30),
+        inset 0 -60px 90px -50px rgba(12, 34, 30, 0.42);
+}
+
+body.is-diving .dive-btn { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- 5. 工具行：多一个动作，也多一行说明 ---------- */
+.toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toolbar .controls { margin-right: 0; }
+.toolbar .control-btn { margin-right: 22px; }
+
+.dive-btn {
+    position: relative;
+    padding-right: 14px !important;
+}
+
+/* 一枚小水滴，跟着按钮状态转 */
+.dive-btn::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--ink-3);
+    transition: background .4s var(--ease), transform .5s var(--ease);
+}
+
+body.is-diving .dive-btn::after {
+    background: var(--accent);
+    transform: rotate(135deg);
+}
+
+.gesture-hint {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    line-height: 1.8;
+    color: var(--ink-3);
+    opacity: .72;
+}
+
+.gesture-hint kbd {
+    font: inherit;
+    letter-spacing: 0;
+    padding: 0 3px;
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+}
+
+body.no-webgl .gesture-hint { display: none; }
+body.no-webgl .dive-btn { opacity: .35; }
+
+/* 把鼠标换成一枚极淡的水圈：进画心才出现 */
+body[data-webgl="on"] #view-tank.is-active .scroll-tank {
+    cursor: crosshair;
+}
+
+/* ---------- 6. 夜色 ---------- */
+body.theme-night .water-body {
+    background: linear-gradient(to bottom, #23261F 0%, #171B18 55%, #101410 100%);
+    box-shadow:
+        inset 0 -46px 70px -46px rgba(0, 0, 0, 0.65),
+        inset 0 18px 34px -24px rgba(190, 210, 198, 0.10),
+        inset 0 0 0 1px rgba(190, 210, 198, 0.06);
+}
+
+body.theme-night .water-surface {
+    background: linear-gradient(90deg,
+        transparent 0%, rgba(198, 216, 205, 0.34) 26%,
+        rgba(198, 216, 205, 0.08) 62%, transparent 100%);
+}
+
+body.theme-night .scroll-paper {
+    box-shadow:
+        inset 0 0 130px rgba(0, 0, 0, 0.6),
+        inset 0 -34px 60px -36px rgba(0, 0, 0, 0.7);
+}
+
+body.theme-night[data-webgl="on"] .fish {
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+/* ---------- 7. 窄屏 ---------- */
+@media (max-width: 720px) {
+    /* 竖屏里画心该是接近方的一池水，横幅会在上下留出大片死白 */
+    .scroll-tank { aspect-ratio: 1 / 1.05; max-height: none; }
+
+    .toolbar { gap: 8px; }
+    .toolbar .control-btn { margin-right: 15px; font-size: 11px; }
+
+    .gesture-hint {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        line-height: 1.7;
+    }
+
+    /* 手机上没有滚轮，把那半句收掉 */
+    .gesture-hint .wheel-only { display: none; }
+
+    .world3d-canvas { opacity: 0; }
+    body[data-webgl="on"] .world3d-canvas { opacity: .92; }
+}
+
+/* ---------- 8. 减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .world3d-canvas,
+    .fish,
+    .water-surface { transition-duration: .01ms; }
+}

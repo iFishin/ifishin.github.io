@@ -1226,10 +1226,17 @@ const fishColors = [
                 this.element.style.left = this.x + '%';
                 this.element.style.top = this.y + '%';
                 
+                // 水深由 js/immersive.js 每帧写进 --dz / --dpx / --dpy：
+                // 远的鱼更小更淡、视差更小，近的鱼更大更实、跟手动得更多。
+                // 用 calc() 把水深乘进原有尺寸，跃出/放生那两段关键帧动画
+                // 仍走自己的 --sx/--sy，互不覆盖。
+                // 两个 scale 连乘等价于乘上水深，但不必把 calc() 塞进变换函数，
+                // 兼容性与旧写法完全一致
+                const depth = `translate(var(--dpx, 0px), var(--dpy, 0px)) scale(var(--dz, 1)) `;
                 if (facingRight) {
-                    this.element.style.transform = `translate(-50%, -50%) scale(${this.size}) rotate(${displayAngle}deg)`;
+                    this.element.style.transform = `translate(-50%, -50%) ${depth}scale(${this.size}) rotate(${displayAngle}deg)`;
                 } else {
-                    this.element.style.transform = `translate(-50%, -50%) scale(${-this.size}, ${this.size}) rotate(${-displayAngle}deg)`;
+                    this.element.style.transform = `translate(-50%, -50%) ${depth}scale(${-this.size}, ${this.size}) rotate(${-displayAngle}deg)`;
                 }
             }
             

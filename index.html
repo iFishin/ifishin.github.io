@@ -29,6 +29,8 @@
     <link rel="stylesheet" href="css/tank.css">
     <!-- 新版视觉层：纸、墨、朱砂，全部走 token -->
     <link rel="stylesheet" href="css/atelier.css">
+    <!-- 立体水院：只覆盖画心与工具行，其余沿用展签体系 -->
+    <link rel="stylesheet" href="css/immersive.css">
 </head>
 <body>
     <!-- 主题与四时都得抢在首帧之前落到 body 上，否则会先闪一下默认的春绿。
@@ -225,6 +227,8 @@
     <div class="scroll-tank" id="tank" role="application" aria-label="观鱼鱼缸">
         <div class="scroll-paper">
         <div class="water-body">
+            <!-- 立体水院：Three.js 只画水，鱼仍是上面那层手绘 SVG -->
+            <canvas class="world3d-canvas" id="world3d" aria-hidden="true"></canvas>
             <div class="water-surface"></div>
             <!-- 水面春日反光：几道缓慢横移的柔光 -->
             <div class="water-glints" aria-hidden="true">
@@ -285,7 +289,9 @@
             <button class="control-btn mode" id="swimModeBtn" aria-live="polite">节奏：灵动</button>
             <button class="control-btn" id="embedBtn" aria-label="获取嵌入代码">嵌入</button>
             <button class="control-btn" id="snapBtn" aria-label="把当前鱼缸存成图片">成图</button>
+            <button class="control-btn dive-btn" id="diveBtn" aria-pressed="false" aria-label="潜入水下或浮出水面">潜入</button>
         </div>
+        <p class="gesture-hint">移目生波 · 疾划惊鱼<span class="wheel-only"> · 滚轮探深浅 · <kbd>D</kbd> 潜入</span></p>
     </nav>
     </section>
 
@@ -521,6 +527,8 @@
     <script src="js/seasons.js"></script>
     <script src="js/scenery.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/immersive.js"></script>
+    <script type="module" src="js/world3d.js"></script>
 </body>
 </html>
 
