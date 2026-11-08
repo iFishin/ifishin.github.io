@@ -92,9 +92,9 @@ function boot() {
     /* ---------- 远景：水色纵深 + 焦散 ---------- */
     const bgUniforms = {
         ...shared,
-        uShallow: { value: new THREE.Vector3(0.930, 0.938, 0.918) },
-        uDeep:    { value: new THREE.Vector3(0.775, 0.818, 0.795) },
-        uTint:    { value: new THREE.Vector3(0.36, 0.47, 0.42) }
+        uShallow: { value: new THREE.Vector3(0.906, 0.965, 0.855) },
+        uDeep:    { value: new THREE.Vector3(0.655, 0.835, 0.690) },
+        uTint:    { value: new THREE.Vector3(0.42, 0.62, 0.44) }
     };
 
     const bgMat = new THREE.ShaderMaterial({
@@ -145,11 +145,11 @@ function boot() {
 
                 /* 焦散集中在上半部，像光透过水面打下来 */
                 float ca = caustic(uv * vec2(uAspect, 1.0) * 2.6, uTime * 0.30);
-                float caMask = smoothstep(0.05, 0.95, vUv.y) * (0.050 + uDive * 0.040);
-                col += vec3(1.0, 0.99, 0.94) * ca * caMask * uStrength * (1.0 - uDark * 0.55);
+                float caMask = smoothstep(0.05, 0.95, vUv.y) * (0.072 + uDive * 0.040);
+                col += vec3(1.0, 0.99, 0.92) * ca * caMask * uStrength * (1.0 - uDark * 0.55);
 
-                /* 涟漪亮环 */
-                col += vec3(1.0, 0.99, 0.95) * glow * 0.16 * uStrength;
+                /* 涟漪亮环：绘本版点击反馈要看得见 */
+                col += vec3(1.0, 0.99, 0.94) * glow * 0.22 * uStrength;
 
                 /* 潜到水下：整体压暗一档，光会更显得是「从上面漏下来的」 */
                 col *= 1.0 - uDive * 0.13;
@@ -179,7 +179,7 @@ function boot() {
 
     const bg = addPlane(bgMat, -6, 1.7);
 
-    /* ---------- 体积光：三道斜插进水里的软光柱 ---------- */
+    /* ---------- 柔光斑：透过树叶漏下来的圆光，不是斜插的镜头光斑 ---------- */
     const shaftMat = new THREE.ShaderMaterial({
         uniforms: { ...shared, uSeed: { value: 0 } },
         transparent: true,
@@ -202,37 +202,37 @@ function boot() {
             uniform float uDark;
             uniform float uStrength;
             void main() {
-                float x = vUv.x + sin(uTime * 0.11 + uSeed) * 0.05;
-                float edge = smoothstep(0.0, 0.46, x) * smoothstep(1.0, 0.54, x);
-                float fade = smoothstep(0.0, 0.55, vUv.y) * smoothstep(1.0, 0.30, vUv.y);
-                float flick = 0.78 + 0.22 * sin(uTime * 0.55 + uSeed * 3.0 + vUv.y * 2.0);
-                float a = edge * fade * flick * (0.060 + uDive * 0.045 + uDark * 0.02) * uStrength;
-                gl_FragColor = vec4(vec3(1.0, 0.985, 0.90), a);
+                vec2 q = (vUv - vec2(0.5)) * vec2(1.35, 1.0);
+                q.x += sin(uTime * 0.13 + uSeed) * 0.035;
+                float d = length(q);
+                float blob = exp(-d * d * 7.0);
+                float flick = 0.76 + 0.24 * sin(uTime * 0.42 + uSeed * 2.0);
+                float a = blob * flick * (0.045 + uDive * 0.035 + uDark * 0.02) * uStrength;
+                gl_FragColor = vec4(vec3(1.0, 0.99, 0.88), a);
             }
         `
     });
 
     const shafts = [];
-    [-2.6, 0.2, 3.0].forEach((x, i) => {
+    [-1.9, 0.9, 2.8].forEach((x, i) => {
         const m = shaftMat.clone();
         m.uniforms = THREE.UniformsUtils.clone(shaftMat.uniforms);
-        // 共享时间与涟漪引用，但每道光柱有自己的种子
+        // 共享时间与涟漪引用，但每团光有自己的种子
         m.uniforms.uTime = shared.uTime;
         m.uniforms.uDive = shared.uDive;
         m.uniforms.uDark = shared.uDark;
         m.uniforms.uStrength = shared.uStrength;
         m.uniforms.uSeed = { value: i * 2.1 };
         const mesh = new THREE.Mesh(unitPlane, m);
-        mesh.position.set(x, 0.4, -3.5 - i * 0.6);
-        mesh.rotation.z = -0.20 + i * 0.06;
-        mesh.userData = { z: mesh.position.z, cover: 0.34, isShaft: true };
+        mesh.position.set(x, 1.0 - i * 0.5, -3.5 - i * 0.6);
+        mesh.userData = { z: mesh.position.z, cover: 0.62 };
         scene.add(mesh);
         layers.push(mesh);
         shafts.push(mesh);
     });
 
     /* ---------- 浮游微粒：带 z 深度的 Points，视差全靠它们显形 ---------- */
-    const PARTICLE_COUNT = reduced ? 60 : 150;
+    const PARTICLE_COUNT = reduced ? 40 : 90;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(PARTICLE_COUNT * 3);
     const pSize = new Float32Array(PARTICLE_COUNT);
@@ -241,7 +241,7 @@ function boot() {
         pPos[i * 3]     = (Math.random() - 0.5) * 26;
         pPos[i * 3 + 1] = (Math.random() - 0.5) * 12;
         pPos[i * 3 + 2] = -5 + Math.random() * 7;
-        pSize[i]  = 0.7 + Math.random() * 2.0;
+        pSize[i]  = 0.9 + Math.random() * 2.1;
         pPhase[i] = Math.random();
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
@@ -273,7 +273,7 @@ function boot() {
                 vec4 mv = modelViewMatrix * vec4(p, 1.0);
                 gl_Position = projectionMatrix * mv;
                 gl_PointSize = aSize * (uScale / max(1.0, -mv.z)) * (1.0 + uDive * 0.25);
-                vAlpha = (0.16 + 0.30 * aPhase) * uStrength * (0.55 + uDive * 0.35);
+                vAlpha = (0.10 + 0.20 * aPhase) * uStrength * (0.55 + uDive * 0.35);
             }
         `,
         fragmentShader: /* glsl */`
@@ -282,8 +282,10 @@ function boot() {
             uniform float uDark;
             void main() {
                 float d = length(gl_PointCoord - vec2(0.5));
-                float a = smoothstep(0.5, 0.02, d) * vAlpha * (1.0 + uDark * 0.9);
-                gl_FragColor = vec4(vec3(1.0, 0.99, 0.94), a);
+                float a = smoothstep(0.5, 0.06, d) * vAlpha * (1.0 + uDark * 0.9);
+                /* 气泡上沿留一点亮边，不要糊成一团散景 */
+                float rim = smoothstep(0.44, 0.34, d) - smoothstep(0.30, 0.18, d);
+                gl_FragColor = vec4(vec3(0.94, 1.0, 0.90), a + rim * vAlpha * 0.4);
             }
         `
     });
@@ -341,6 +343,9 @@ function boot() {
         mesh.scale.set(r, r * 0.44, 1);
         mesh.rotation.z = (Math.random() - 0.5) * 0.22;
         mesh.userData = { baseY: p[1], phase: i * 1.7, baseOpacity: mat.opacity };
+        // 绘本版的荷叶由 qingchi.js 画（有缺口、叶脉、睡莲与蜻蜓），
+        // 这里再画一层只会重复，索性关掉
+        mesh.visible = false;
         scene.add(mesh);
         leaves.push(mesh);
     });
@@ -436,14 +441,14 @@ function boot() {
         setPalette(dark, season) {
             const palettes = {
                 light: {
-                    shallow: [0.930, 0.938, 0.918],
-                    deep:    [0.775, 0.818, 0.795],
-                    tint:    [0.36, 0.47, 0.42]
+                    shallow: [0.906, 0.965, 0.855],
+                    deep:    [0.655, 0.835, 0.690],
+                    tint:    [0.42, 0.62, 0.44]
                 },
                 dark: {
-                    shallow: [0.145, 0.160, 0.150],
-                    deep:    [0.070, 0.085, 0.080],
-                    tint:    [0.10, 0.17, 0.18]
+                    shallow: [0.170, 0.270, 0.200],
+                    deep:    [0.070, 0.140, 0.100],
+                    tint:    [0.12, 0.22, 0.16]
                 }
             };
             const p = palettes[dark ? 'dark' : 'light'];

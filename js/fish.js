@@ -9,15 +9,17 @@ G.ambientScale = 1;
 // Global shared state (accessible to all modules)
 var fishes = [];
 var foods = [];
+/* 绘本配色：暖珊瑚、蜜橘、鹅黄、薄荷、天青、藕紫、苔绿。
+   整体是淡绿的一池水，鱼要暖一点、亮一点才跳得出来。 */
 const fishColors = [
-            { body: '#e95732', tail: '#d1482a', name: '赤' },
-            { body: '#6b9e6b', tail: '#4a8a4a', name: '碧' },
-            { body: '#3b82f6', tail: '#1e40af', name: '靛' },
-            { body: '#64748b', tail: '#3b3f4a', name: '墨' },
-            { body: '#f59e0b', tail: '#c4900a', name: '金' },
-            { body: '#8b5cf6', tail: '#5b2fa6', name: '紫' },
-            { body: '#e95732', tail: '#c73a1a', name: '绯' },
-            { body: '#6b9e6b', tail: '#3d7a3d', name: '翠' }
+            { body: '#F2835C', tail: '#E46A45', name: '赤' },
+            { body: '#A6CF68', tail: '#7FAE4E', name: '碧' },
+            { body: '#5AA9DE', tail: '#3A86BC', name: '靛' },
+            { body: '#7896AE', tail: '#547488', name: '墨' },
+            { body: '#F5BE55', tail: '#E5A038', name: '金' },
+            { body: '#B291D6', tail: '#8F6FBC', name: '紫' },
+            { body: '#F49A86', tail: '#E47764', name: '绯' },
+            { body: '#B7D66A', tail: '#89AB52', name: '翠' }
         ];
 
         const SWIM_PROFILES = [
@@ -185,10 +187,11 @@ const fishColors = [
             // 身体渐变：向尾柄方向渐淡，像毛笔写到尾端的"飞白"，
             // 而不是一块从头到尾一样实的色块
             setBodyGradient(grad, color) {
+                /* 绘本要实色：原来那种「尾端飞白」的半透明渐淡会让鱼显得薄 */
                 grad.innerHTML =
-                    `<stop offset="0%" style="stop-color:${color.tail};stop-opacity:0.46" />` +
-                    `<stop offset="42%" style="stop-color:${color.body};stop-opacity:0.9" />` +
-                    `<stop offset="100%" style="stop-color:${color.body};stop-opacity:0.86" />`;
+                    `<stop offset="0%" style="stop-color:${color.tail};stop-opacity:0.94" />` +
+                    `<stop offset="38%" style="stop-color:${color.body};stop-opacity:1" />` +
+                    `<stop offset="100%" style="stop-color:${color.body};stop-opacity:1" />`;
             }
             
             createSVGElement() {
@@ -214,11 +217,10 @@ const fishColors = [
                 const svg = mk('svg', { viewBox: '0 0 120 60' });
                 svg.style.overflow = 'visible';
 
-                // 所有"墨"的部分放进这个组，整组过一遍笔触滤镜。
-                // 滤镜跑在 SVG 的用户坐标系（120×60）里，粗糙度不随显示尺寸变化；
-                // 挂在 HTML 容器上的话位移量是 CSS px，放大缩小观感就变了。
-                // 眼睛和嘴留在组外，保持清晰不被扰动。
-                const ink = mk('g', { filter: 'url(#brushEdge)' }, svg);
+                // 绘本版不再过笔触滤镜：毛边会让鱼显瘦、显旧，
+                // 干净轮廓 + 一道奶白描边才是圆润贴纸的感觉。
+                // 眼睛、腮红、嘴留在组外，保持清晰。
+                const ink = mk('g', {}, svg);
 
                 const defs = mk('defs', {}, svg);
                 const gradId = `grad-${this.color.name}-${Math.floor(Math.random() * 1000)}`;
@@ -256,29 +258,52 @@ const fishColors = [
                 const tailInner = mk('g', { fill: this.color.tail }, tailOuter);
                 this.tailElement = tailInner;
                 tailInner.style.transformOrigin = '0px 0px';
-                FISH_TAILS[sp.tail].forEach(tp => mk('path', { d: tp.d, opacity: tp.opacity }, tailInner));
+                /* 绘本版把尾鳍画实：原来 0.3 的透明度在实色身体旁边
+                   会读成一片淡影，鱼像只有头没有尾巴。顺便补一道奶白边。 */
+                FISH_TAILS[sp.tail].forEach(tp => mk('path', {
+                    d: tp.d,
+                    fill: this.color.tail,
+                    opacity: Math.min(1, tp.opacity * 2.45),
+                    stroke: 'rgba(255,253,244,0.78)',
+                    'stroke-width': 1.6,
+                    'stroke-linejoin': 'round'
+                }, tailInner));
 
                 // 背鳍 / 腹鳍（先画，鳍根会被身体盖住）
                 const fs = sp.finScale;
                 this.dorsalElement = mk('path', {
                     d: `M ${58 - Rx * 0.35},${30 - Ry * 0.92} C ${58 - Rx * 0.1},${30 - Ry - 9 * fs} ${58 + Rx * 0.34},${30 - Ry - 9 * fs} ${58 + Rx * 0.46},${30 - Ry * 0.8} C ${58 + Rx * 0.16},${30 - Ry * 0.86} ${58 - Rx * 0.14},${30 - Ry * 0.88} ${58 - Rx * 0.35},${30 - Ry * 0.92} Z`,
-                    fill: this.color.tail, opacity: 0.25
+                    fill: this.color.tail, opacity: 0.62
                 }, ink);
                 this.ventralElement = mk('path', {
                     d: `M ${58 - Rx * 0.2},${30 + Ry * 0.9} C ${58 - Rx * 0.05},${30 + Ry + 5 * fs} ${58 + Rx * 0.16},${30 + Ry + 5 * fs} ${58 + Rx * 0.3},${30 + Ry * 0.78} C ${58 + Rx * 0.1},${30 + Ry * 0.86} ${58 - Rx * 0.04},${30 + Ry * 0.88} ${58 - Rx * 0.2},${30 + Ry * 0.9} Z`,
-                    fill: this.color.tail, opacity: 0.18
+                    fill: this.color.tail, opacity: 0.50
                 }, ink);
 
                 // 胸鳍（上下各一，动画里反向摆动）
                 const pecD = sign => `M ${58 - Rx * 0.34},${30 + sign * Ry * 0.3} C ${58 - Rx * 0.6},${30 + sign * Ry * 0.66} ${58 - Rx * 0.86},${30 + sign * Ry * 0.62} ${58 - Rx * 0.78},${30 + sign * Ry * 0.26} C ${58 - Rx * 0.62},${30 + sign * Ry * 0.1} ${58 - Rx * 0.46},${30 + sign * Ry * 0.12} ${58 - Rx * 0.34},${30 + sign * Ry * 0.3} Z`;
                 const pecOriginX = `${(58 - Rx * 0.34).toFixed(1)}px`;
-                this.pectoralRightElement = mk('path', { d: pecD(-1), fill: this.color.tail, opacity: 0.2 }, ink);
+                this.pectoralRightElement = mk('path', { d: pecD(-1), fill: this.color.tail, opacity: 0.56 }, ink);
                 this.pectoralRightElement.style.transformOrigin = `${pecOriginX} ${(30 - Ry * 0.3).toFixed(1)}px`;
-                this.pectoralLeftElement = mk('path', { d: pecD(1), fill: this.color.tail, opacity: 0.2 }, ink);
+                this.pectoralLeftElement = mk('path', { d: pecD(1), fill: this.color.tail, opacity: 0.56 }, ink);
                 this.pectoralLeftElement.style.transformOrigin = `${pecOriginX} ${(30 + Ry * 0.3).toFixed(1)}px`;
 
-                // 身体
-                this.bodyElement = mk('path', { d: bodyD, fill: `url(#${gradId})`, opacity: 0.88 }, ink);
+                // 身体：先垫一层柔和的深绿轮廓，再填实色 + 奶白描边，
+                // 三层叠出「贴纸」的圆润厚度
+                mk('path', { d: bodyD, fill: 'none', stroke: 'rgba(38,84,56,0.20)',
+                             'stroke-width': 7, 'stroke-linejoin': 'round' }, ink);
+                this.bodyElement = mk('path', {
+                    d: bodyD, fill: `url(#${gradId})`,
+                    stroke: 'rgba(255,253,244,0.88)', 'stroke-width': 2.6,
+                    'stroke-linejoin': 'round', opacity: 1
+                }, ink);
+                // 背上一道柔光，让身体鼓起来
+                mk('ellipse', {
+                    cx: 58 + Rx * 0.08, cy: 30 - Ry * 0.52,
+                    rx: Rx * 0.44, ry: Ry * 0.22,
+                    fill: 'rgba(255,255,244,0.30)',
+                    transform: `rotate(-8 ${58 + Rx * 0.08} ${30 - Ry * 0.52})`
+                }, ink);
 
                 // 锦鲤斑纹：裁在身体轮廓内，当作水墨留白
                 if (sp.spots) {
@@ -296,15 +321,21 @@ const fishColors = [
                     stroke: 'rgba(200,200,200,0.15)', 'stroke-width': 0.8, fill: 'none'
                 }, ink);
 
-                // 眼睛
-                const eyeR = 6.5 * (Ry / 18);
+                // 眼睛：绘本要圆、要大、要有两点高光
+                const eyeR = 8.4 * (Ry / 18);
                 this.eyeRadius = eyeR;
-                this.eyeX = noseX - 11;
-                this.eyeY = 30 - Ry * 0.33;
+                this.eyeX = noseX - 12;
+                this.eyeY = 30 - Ry * 0.30;
                 this.eyeGroup = mk('g', {}, svg);
-                this.eyeWhite = mk('ellipse', { cx: this.eyeX, cy: this.eyeY, rx: eyeR, ry: eyeR, fill: 'rgba(255,255,255,0.75)' }, this.eyeGroup);
-                this.eyeBlack = mk('ellipse', { cx: this.eyeX + 1, cy: this.eyeY, rx: eyeR * 0.46, ry: eyeR * 0.46, fill: 'rgba(20,25,30,0.85)' }, this.eyeGroup);
-                this.eyeShine = mk('circle', { cx: this.eyeX + 2, cy: this.eyeY - 1, r: Math.max(0.8, eyeR * 0.18), fill: 'white', opacity: 0.6 }, this.eyeGroup);
+                // 腮红：贴在眼下，压在眼白之前画
+                mk('ellipse', {
+                    cx: this.eyeX - 5, cy: this.eyeY + Ry * 0.46,
+                    rx: 6.2, ry: 3.6, fill: 'rgba(255,146,132,0.42)'
+                }, this.eyeGroup);
+                this.eyeWhite = mk('ellipse', { cx: this.eyeX, cy: this.eyeY, rx: eyeR, ry: eyeR, fill: 'rgba(255,255,252,0.96)' }, this.eyeGroup);
+                this.eyeBlack = mk('ellipse', { cx: this.eyeX + 1.2, cy: this.eyeY + 0.4, rx: eyeR * 0.54, ry: eyeR * 0.58, fill: 'rgba(35,54,42,0.92)' }, this.eyeGroup);
+                this.eyeShine = mk('circle', { cx: this.eyeX + 3, cy: this.eyeY - 2, r: Math.max(1.3, eyeR * 0.30), fill: 'white', opacity: 0.95 }, this.eyeGroup);
+                mk('circle', { cx: this.eyeX - 1.5, cy: this.eyeY + 3, r: Math.max(0.7, eyeR * 0.15), fill: 'white', opacity: 0.7 }, this.eyeGroup);
 
                 // 嘴：贴在吻端。原来写死 x=105，而身体到 x=90 就结束，等于一个悬空的墨点
                 this.mouthElement = mk('path', { d: '', stroke: 'rgba(20,25,30,0.35)', 'stroke-width': 1.2, fill: 'none' }, svg);

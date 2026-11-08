@@ -126,7 +126,8 @@ window.__GUANYU = window.__GUANYU || {};
                 // 确保 updateSwimModeBtn 存在
                 if (typeof updateSwimModeBtn === 'function') updateSwimModeBtn();
 
-                const initialFishCount = 5 + Math.floor(Math.random() * 3);
+                /* 绘本版池子更满：11~13 条，鱼之间才有互相追逐的热闹 */
+                const initialFishCount = 11 + Math.floor(Math.random() * 3);
                 for(let i = 0; i < initialFishCount; i++) {
                     setTimeout(() => {
                         if (typeof Fish === 'function') {
