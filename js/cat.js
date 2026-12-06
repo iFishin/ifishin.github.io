@@ -344,9 +344,9 @@ function buildTailPath(phase, ampScale) {
         const b = centre[Math.min(STEPS, i + 1)];
         const dx = b[0] - a[0], dy = b[1] - a[1];
         const len = Math.hypot(dx, dy) || 1;
-        // 19 → 8：猫尾巴本来就粗，收到尖会读成老鼠尾巴。
-        // 尾尖留 8px 的钝头，靠平口收尾而不是收成一点。
-        const half = (19 - 11 * (i / STEPS)) / 2;
+        // 26 → 12：尾巴要圆胖，收到尖会读成老鼠尾巴。
+        // 尾尖留 12px 的钝头，靠平口收尾而不是收成一点。
+        const half = (26 - 14 * (i / STEPS)) / 2;
         const nx = -dy / len * half, ny = dx / len * half;
         outer.push([centre[i][0] + nx, centre[i][1] + ny]);
         inner.push([centre[i][0] - nx, centre[i][1] - ny]);

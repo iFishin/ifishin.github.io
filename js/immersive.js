@@ -171,7 +171,8 @@
         var w = W();
         if (w) w.setDive(diving);
         if (diveBtn) {
-            diveBtn.textContent = diving ? '出水' : '潜入';
+            var lab = document.getElementById('diveLabel');
+            if (lab) lab.textContent = diving ? '出水' : '潜入';
             diveBtn.setAttribute('aria-pressed', diving ? 'true' : 'false');
         }
         if (announce) toast(diving ? '潜入水下 · 光沉下去' : '浮出水面');

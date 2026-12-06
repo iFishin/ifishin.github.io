@@ -31,8 +31,12 @@ const fishColors = [
         let currentSwimProfile = SWIM_PROFILES[swimProfileIndex];
 
         function updateSwimModeBtn() {
+            /* 按钮现在是「图标 + 节奏 + 一枚小签」，整句塞进 textContent
+               会把图标和分隔一起抹掉，所以只改那枚小签 */
+            const chip = document.getElementById('swimModeLabel');
+            if (chip) chip.textContent = currentSwimProfile.label;
             const btn = document.getElementById('swimModeBtn');
-            if (btn) btn.textContent = `节奏：${currentSwimProfile.label}`;
+            if (btn) btn.setAttribute('aria-label', '切换鱼群游动的节奏，当前：' + currentSwimProfile.label);
         }
 
         function applySwimProfileToFish(fish) {

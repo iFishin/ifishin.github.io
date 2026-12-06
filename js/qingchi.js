@@ -8,6 +8,93 @@
  * 保证每次打开构图一致，截图与真机看到的是同一池水。
  */
 
+/* ==========================================================================
+   0. 页面背景：画心之外的那张纸
+   --------------------------------------------------------------------------
+   之前页面只有一层渐变加大三团模糊光斑，四边空得像没画完。
+   这里铺一层固定的远景：天上几朵云、地上两层草坡、两角各一丛圆头叶，
+   草坡上再散些嫩芽和小花。全部走 CSS 变量，夜色换色不用改结构。
+   ========================================================================== */
+(function pageBackdrop() {
+    if (document.querySelector('.qc-bg')) return;
+
+    let seed = 70415;
+    const rnd = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+    };
+    const range = (a, b) => a + rnd() * (b - a);
+
+    /* 一朵圆滚滚的云：三个圆 + 一条圆角底座，叠成一个轮廓。
+       中间那个圆要明显高出一截，不然缩到一百多像素宽就读成一颗药丸 */
+    const cloud = `
+        <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+            <g class="qc-cloud-fill">
+                <rect x="30" y="76" width="160" height="34" rx="17"/>
+                <circle cx="64" cy="70" r="32"/>
+                <circle cx="108" cy="52" r="44"/>
+                <circle cx="156" cy="72" r="30"/>
+            </g>
+        </svg>`;
+
+    /* 圆头叶：叶基在原点，朝上长。同一片叶子转三个角度就是一丛 */
+    const leafD = 'M0,0 C-74,-48 -84,-148 -36,-230 Q0,-294 36,-230 C84,-148 74,-48 0,0 Z';
+    const leaf = (cls, rot) => `
+        <g transform="rotate(${rot})">
+            <path class="${cls}" d="${leafD}"/>
+            <path class="qc-leaf-vein" d="M0,-10 Q-6,-140 0,-266"/>
+            <path class="qc-leaf-vein" d="M0,-96 Q-30,-128 -46,-166 M0,-150 Q30,-182 44,-220"/>
+        </g>`;
+    const cluster = (rots) => `
+        <svg viewBox="0 0 320 300" preserveAspectRatio="xMidYMax meet">
+            <g transform="translate(96,300)">
+                ${rots.map((r, i) => leaf(i % 2 ? 'qc-leaf-2' : 'qc-leaf-1', r)).join('')}
+            </g>
+        </svg>`;
+
+    const sprout = `<svg viewBox="0 0 28 28">
+        <path class="qc-m-stem" d="M14,26 V12" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="qc-m-a" d="M14,14 C14,8 9,5 4,6 C4,11 8,14 14,14 Z"/>
+        <path class="qc-m-b" d="M14,17 C14,11 19,8 24,9 C24,14 20,17 14,17 Z"/>
+    </svg>`;
+    const flower = `<svg viewBox="0 0 28 28">
+        <g class="qc-m-petal">
+            <circle cx="14" cy="7" r="5"/><circle cx="21" cy="12" r="5"/><circle cx="19" cy="20" r="5"/>
+            <circle cx="9" cy="20" r="5"/><circle cx="7" cy="12" r="5"/>
+        </g>
+        <circle class="qc-m-core" cx="14" cy="14" r="4"/>
+    </svg>`;
+
+    /* 草坡上的点缀：只撒在下三分之一，中段留给画心和船坞；
+       右边那 18% 让开，猫坐在那儿，花长到猫脸上就乱了 */
+    let motifs = '';
+    for (let i = 0; i < 26; i++) {
+        const kind = i % 3 === 2 ? flower : (i % 3 === 1 ? sprout : 'dot');
+        const s = kind === 'dot' ? range(7, 13) : range(22, 36);
+        const html = kind === 'dot' ? '' : (kind === flower ? flower : sprout);
+        motifs += `<div class="qc-motif${kind === 'dot' ? ' qc-motif-dot' : ''}"
+            style="left:${range(2, 80).toFixed(1)}%;bottom:${range(3, 26).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-delay:${(-rnd() * 9).toFixed(1)}s"
+            >${html}</div>`;
+    }
+
+    const bg = document.createElement('div');
+    bg.className = 'qc-bg';
+    bg.setAttribute('aria-hidden', 'true');
+    bg.innerHTML = `
+        <div class="qc-bg-cloud qc-c1">${cloud}</div>
+        <div class="qc-bg-cloud qc-c2">${cloud}</div>
+        <svg class="qc-bg-hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path class="qc-hill-far" d="M0,150 C160,92 300,172 480,132 C660,94 800,182 980,142 C1160,104 1320,172 1440,132 L1440,320 L0,320 Z"/>
+            <path class="qc-hill-near" d="M0,224 C180,174 340,246 540,210 C740,174 900,250 1100,210 C1260,180 1380,230 1440,210 L1440,320 L0,320 Z"/>
+            <path class="qc-hill-edge" d="M0,224 C180,174 340,246 540,210 C740,174 900,250 1100,210 C1260,180 1380,230 1440,210"/>
+        </svg>
+        <div class="qc-bg-leaves qc-bl">${cluster([-34, -6, 26])}</div>
+        <div class="qc-bg-leaves qc-br">${cluster([34, 6, -26])}</div>
+        <div class="qc-bg-motifs">${motifs}</div>`;
+
+    document.body.insertBefore(bg, document.body.firstChild);
+})();
+
 (function () {
     const host = document.querySelector('.water-body');
     if (!host) return;
